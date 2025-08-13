@@ -192,3 +192,6 @@
 ## agent_communication:
   - agent: "main"
     message: "Mohon test backend endpoints auth, progress, dan quiz. Pastikan semua menggunakan prefix /api dan header Bearer token."
+
+  - agent: "main"
+    message: "Frontend auth + integration implemented. Please run automated UI tests for: register→auto-login→Learn, toggle lesson (server save), quiz submit (server score), logout fallback. Use valid email domain like @emergent.sh."
