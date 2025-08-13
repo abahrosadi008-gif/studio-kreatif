@@ -62,7 +62,7 @@ export default function Tutor() {
                 Sapa Tutor: contoh, "Halo! Jelaskan aperture itu apa?"
               </div>
             )}
-            {messages.map((m, idx) =&gt; (
+            {messages.map((m, idx) => (
               <div key={idx} className={`mb-3 flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
                 <div className={`max-w-[80%] rounded-lg px-3 py-2 text-sm shadow ${m.role === "user" ? "bg-teal-600 text-white" : "bg-gray-100 text-gray-800"}`}>
                   {m.content}
