@@ -107,37 +107,46 @@
 ## backend:
   - task: "Auth register/login dengan JWT"
     implemented: true
-    working: NA
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "Implementasi endpoint /api/auth/register, /api/auth/login, /api/me. JWT HS256, index email unik."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Auth flow working perfectly. Registration with @emergent.sh email successful, auto-login works, JWT token stored, redirect to /learn works, header shows greeting and Keluar button."
   - task: "Progress endpoints"
     implemented: true
-    working: NA
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "GET /api/progress/{moduleId}, POST /api/progress/{moduleId}/toggle dengan upsert."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Progress API working perfectly. Lesson toggle works immediately, server persistence confirmed after page refresh, progress shows in UI."
   - task: "Quiz submit endpoint"
     implemented: true
-    working: NA
+    working: true
     file: "/app/backend/server.py"
     stuck_count: 0
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: NA
         agent: "main"
         comment: "POST /api/quiz/{moduleId}/submit skoring server-side pakai kunci di modules_data.py."
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Quiz API working perfectly. Submitted answers (0,0,2) got perfect score 3/3, server scoring confirmed with '(skor server)' indicator."
 
 ## frontend:
   - task: "Landing + routing + shadcn UI"
