@@ -43,7 +43,7 @@ export default function Tutor() {
   };
 
   const handleKey = (e) => {
-    if (e.key === "Enter" &amp;&amp; !e.shiftKey) {
+    if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       send();
     }
