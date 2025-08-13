@@ -13,7 +13,7 @@ from jose import jwt, JWTError
 from passlib.context import CryptContext
 from bson import ObjectId
 
-from .modules_data import QUIZ_KEYS
+from modules_data import QUIZ_KEYS
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
