@@ -211,7 +211,7 @@ export function getModules() {
 }
 
 export function getModuleById(id) {
-  return modules.find((m) =&gt; m.id === id);
+  return modules.find((m) => m.id === id);
 }
 
 export function getQuizByModule(id) {
