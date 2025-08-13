@@ -57,7 +57,7 @@ export default function Tutor() {
         </CardHeader>
         <CardContent>
           <div className="mb-4 h-[420px] overflow-y-auto rounded-md border p-3">
-            {messages.length === 0 &amp;&amp; (
+            {messages.length === 0 && (
               <div className="text-sm text-gray-600">
                 Sapa Tutor: contoh, "Halo! Jelaskan aperture itu apa?"
               </div>
