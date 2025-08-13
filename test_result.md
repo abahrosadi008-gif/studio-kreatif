@@ -237,6 +237,8 @@
 ## agent_communication:
   - agent: "main"
     message: "Please run UI tests: register/login → Challenges submit (server) → open Gallery, like then unlike (server) → logout and try local fallback submit + like. Capture screenshots. Use @emergent.sh emails."
+  - agent: "testing"
+    message: "✅ E2E TESTING COMPLETED! Server mode works perfectly: registration→challenges submit→gallery display→like/unlike all functional. ❌ Local fallback has 3 critical issues: 1) Local submissions don't appear in challenges list 2) Local like button doesn't change state 3) Local like persistence fails. Need to fix localStorage logic in both Challenges.jsx and Gallery.jsx for local mode."
 
       - working: true
         agent: "testing"
