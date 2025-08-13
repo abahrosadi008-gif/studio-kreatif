@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { challenges, loadProjects, addProject } from "@/mock";
 import { useAuth } from "@/context/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -7,19 +7,33 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "@/hooks/use-toast";
-import { Image as ImageIcon, Heart } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
+import { ProjectsAPI } from "@/lib/api";
 
 export default function Challenges() {
   const [activeId, setActiveId] = useState(challenges[0]?.id);
   const [title, setTitle] = useState("");
   const [imageUrl, setImageUrl] = useState("");
   const [caption, setCaption] = useState("");
+  const [serverItems, setServerItems] = useState([]);
   const auth = useAuth();
 
   const active = useMemo(() => challenges.find((c) => c.id === activeId), [activeId]);
-  const submissions = useMemo(() => loadProjects().filter((p) => p.challengeId === activeId), [activeId]);
+  const localSubmissions = useMemo(() => loadProjects().filter((p) => p.challengeId === activeId), [activeId]);
 
-  const submit = (e) => {
+  const useServer = !!auth?.user;
+
+  const loadServer = async () => {
+    if (!useServer) return;
+    try {
+      const res = await ProjectsAPI.list({ challengeId: activeId });
+      setServerItems(res.items);
+    } catch (e) {}
+  };
+
+  useEffect(() => { loadServer(); /* eslint-disable-next-line */ }, [activeId, auth?.user]);
+
+  const submit = async (e) => {
     e.preventDefault();
     if (!title.trim() || !imageUrl.trim()) {
       toast({ title: "Lengkapi data", description: "Judul dan URL gambar wajib diisi." });
@@ -29,11 +43,26 @@ export default function Challenges() {
       toast({ title: "URL tidak valid", description: "Gunakan tautan http/https yang dapat diakses." });
       return;
     }
-    const author = auth?.user?.name || auth?.user?.email || "Anonim";
-    const doc = addProject({ challengeId: activeId, title: title.trim(), imageUrl: imageUrl.trim(), caption: caption.trim(), author });
+
+    if (useServer) {
+      try {
+        await ProjectsAPI.create({ challengeId: activeId, title: title.trim(), imageUrl: imageUrl.trim(), caption: caption.trim() });
+        toast({ title: "Berhasil dikirim", description: "Karyamu tampil di daftar." });
+        setTitle(""); setImageUrl(""); setCaption("");
+        loadServer();
+        return;
+      } catch (e) {
+        toast({ title: "Gagal kirim ke server", description: "Coba lagi atau masuk terlebih dahulu." });
+      }
+    }
+
+    // local fallback
+    addProject({ challengeId: activeId, title: title.trim(), imageUrl: imageUrl.trim(), caption: caption.trim(), author: auth?.user?.email || "Anonim" });
     setTitle(""); setImageUrl(""); setCaption("");
-    toast({ title: "Berhasil dikirim", description: "Karyamu muncul di bawah dan di halaman Galeri." });
+    toast({ title: "Berhasil (lokal)", description: "Karyamu tersimpan di perangkat ini." });
   };
+
+  const submissions = useServer ? serverItems : localSubmissions;
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-8">
@@ -97,11 +126,11 @@ export default function Challenges() {
           {submissions.length > 0 && (
             <div className="grid gap-4 sm:grid-cols-2">
               {submissions.map((p) => (
-                <Card key={p.id} className="overflow-hidden">
+                <Card key={p.id || p._id} className="overflow-hidden">
                   <img src={p.imageUrl} alt={p.title} className="h-48 w-full object-cover" />
                   <CardContent>
                     <div className="mt-2 text-sm font-semibold">{p.title}</div>
-                    <div className="text-xs text-gray-600">oleh {p.author}</div>
+                    <div className="text-xs text-gray-600">oleh {p.authorName || p.author}</div>
                     <div className="mt-2 text-xs text-gray-600">{p.caption}</div>
                     <div className="mt-3 text-xs text-gray-500">Suka: {p.likeCount || 0}</div>
                   </CardContent>

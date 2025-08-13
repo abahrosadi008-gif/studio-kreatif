@@ -3,19 +3,16 @@ import axios from "axios";
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL; // do not hardcode
 const api = axios.create({ baseURL: `${BACKEND_URL}/api` });
 
-// Attach token automatically
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem("auth_token");
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
 
-// Handle 401 globally
 api.interceptors.response.use(
   (res) => res,
   (err) => {
     if (err?.response?.status === 401) {
-      // Soft sign-out
       localStorage.removeItem("auth_token");
       localStorage.removeItem("auth_user");
     }
@@ -41,7 +38,7 @@ export const AuthAPI = {
 export const ProgressAPI = {
   async get(moduleId) {
     const { data } = await api.get(`/progress/${moduleId}`);
-    return data; // { moduleId, completed }
+    return data;
   },
   async toggle(moduleId, lessonId, completed) {
     const { data } = await api.post(`/progress/${moduleId}/toggle`, { lessonId, completed });
@@ -52,7 +49,26 @@ export const ProgressAPI = {
 export const QuizAPI = {
   async submit(moduleId, answers) {
     const { data } = await api.post(`/quiz/${moduleId}/submit`, { answers });
-    return data; // { moduleId, score, total }
+    return data;
+  },
+};
+
+export const ProjectsAPI = {
+  async create({ challengeId, title, imageUrl, caption }) {
+    const { data } = await api.post("/projects", { challengeId, title, imageUrl, caption });
+    return data; // ProjectOut
+  },
+  async list({ challengeId, limit = 20, offset = 0 } = {}) {
+    const { data } = await api.get("/projects", { params: { challengeId, limit, offset } });
+    return data; // {items,total}
+  },
+  async like(projectId) {
+    const { data } = await api.post(`/projects/${projectId}/like`);
+    return data; // {liked, likeCount}
+  },
+  async unlike(projectId) {
+    const { data } = await api.post(`/projects/${projectId}/unlike`);
+    return data; // {liked, likeCount}
   },
 };
 

@@ -1,55 +1,58 @@
 # API Contracts (SMP Foto-Video)
 
-Status: Draft for backend implementation v1
+Status: v1.1 (Auth/Progress/Quiz live + Projects/Likes added)
 
-A. Scope v1
-- Email/password auth (JWT)
-- Persist progress per modul (completed lessons)
-- Persist quiz submission + score (server-scored)
-- AI Tutor: mocked on frontend (will switch to Emergent Integrations later)
-- Module/lesson content: still static on frontend for now (no CRUD)
+A. Scope v1.1
+- Email/password auth (JWT) [DONE]
+- Progress per modul [DONE]
+- Quiz server-side scoring [DONE]
+- Tantangan & Galeri (foto via URL):
+  • Kirim proyek (require login)
+  • List proyek (feed + filter challenge)
+  • Like/Unlike proyek (require login)
+  • For guests: frontend mock fallback (localStorage)
+- AI Tutor: masih mocked di frontend (akan diganti via Emergent Integrations)
 
 B. Collections (MongoDB)
 - users: { _id, email, password_hash, name, created_at }
 - progress: { _id, user_id, moduleId, completed: { [lessonId]: boolean }, updated_at }
 - quiz_results: { _id, user_id, moduleId, answers: { [questionId]: number }, score, submitted_at }
+- projects: { _id, user_id, challengeId, title, imageUrl, caption, created_at }
+- likes: { _id, user_id, project_id, created_at }
+  Indexes: users.email (unique), progress (user_id+moduleId unique), likes (user_id+project_id unique)
 
-C. Auth
+C. Auth [unchanged]
 - Register: POST /api/auth/register
-  req: { email: string, password: string, name?: string }
-  res: { token: string, user: { id, email, name } }
 - Login: POST /api/auth/login
-  req: { email: string, password: string }
-  res: { token: string, user: { id, email, name } }
-- Me: GET /api/me (Bearer)
-  res: { id, email, name }
+- Me: GET /api/me
 
-D. Progress
-- Get: GET /api/progress/{moduleId} (Bearer)
-  res: { moduleId, completed: { [lessonId]: boolean } }
-- Toggle/Set: POST /api/progress/{moduleId}/toggle (Bearer)
-  req: { lessonId: string, completed: boolean }
-  res: { moduleId, completed: { [lessonId]: boolean } }
+D. Progress [unchanged]
+- GET /api/progress/{moduleId}
+- POST /api/progress/{moduleId}/toggle { lessonId, completed }
 
-E. Quiz
-- Submit: POST /api/quiz/{moduleId}/submit (Bearer)
-  req: { answers: { [questionId: string|number]: number } }
-  res: { moduleId, score: number, total: number }
-  Notes: server will score using built-in answer key; explanations not returned here (kept on frontend for simplicity v1)
+E. Quiz [unchanged]
+- POST /api/quiz/{moduleId}/submit { answers }
 
-F. Frontend integration plan
-- Add AuthContext (token, user, login, logout)
-- If logged in:
-  • Learn page uses GET/POST progress endpoints instead of localStorage
-  • Quiz submit hits quiz endpoint and shows score; explanations still from frontend
-- If not logged in: fallback to current localStorage behavior
+F. Projects/Gallery NEW
+- Create Project: POST /api/projects (Bearer)
+  req: { challengeId: string, title: string, imageUrl: string, caption?: string }
+  res: ProjectOut
+- List Projects: GET /api/projects?challengeId=&limit=&offset= (Bearer optional)
+  res: { items: ProjectOut[], total: number }
+- Like: POST /api/projects/{projectId}/like (Bearer)
+  res: { liked: true, likeCount: number }
+- Unlike: POST /api/projects/{projectId}/unlike (Bearer)
+  res: { liked: false, likeCount: number }
 
-G. Mock-to-Real Mapping
-- mock.js currently mocks: modules content, quiz questions, quiz scoring (client only), AI tutor responses, local progress/chat storage.
-- After backend:
-  • Progress + quiz results move to backend when logged in
-  • Tutor remains mocked until Emergent LLM integration
+ProjectOut = { id, challengeId, title, imageUrl, caption, authorName, likeCount, liked }
 
-H. Non-functional
-- All endpoints prefixed with /api
-- Backend binds 0.0.0.0:8001 (supervisor). Use os.environ.get('MONGO_URL') for DB.
+G. Frontend integration plan
+- Add ProjectsAPI to lib/api.js [DONE]
+- Challenges.jsx: if logged in, submit via POST /api/projects; else keep mock addProject(). List: if logged in, GET /api/projects?challengeId=...; else show local projects per challenge.
+- Gallery.jsx: if logged in, feed via GET /api/projects; like/unlike via API; else mock toggleLike().
+
+H. Mocked data in mock.js
+- Modules/lessons/quizzes, AI Tutor responses, local progress/chat, challenges list, local projects & likes (fallback).
+
+I. Notes
+- All endpoints under /api; backend binds 0.0.0.0:8001; DB via os.environ['MONGO_URL'].

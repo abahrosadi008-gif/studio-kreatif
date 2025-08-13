@@ -1,11 +1,11 @@
-from fastapi import FastAPI, APIRouter, Depends, HTTPException, Header
+from fastapi import FastAPI, APIRouter, Depends, HTTPException, Header, Query
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, EmailStr
+from pydantic import BaseModel, Field, EmailStr, AnyUrl
 from typing import List, Optional, Dict, Any
 import uuid
 from datetime import datetime, timedelta
@@ -79,6 +79,27 @@ class QuizSubmitResponse(BaseModel):
     score: int
     total: int
 
+# Projects
+class ProjectCreate(BaseModel):
+    challengeId: str
+    title: str
+    imageUrl: AnyUrl
+    caption: Optional[str] = None
+
+class ProjectOut(BaseModel):
+    id: str
+    challengeId: str
+    title: str
+    imageUrl: AnyUrl
+    caption: Optional[str] = None
+    authorName: Optional[str] = None
+    likeCount: int = 0
+    liked: bool = False
+
+class ProjectsListResponse(BaseModel):
+    items: List[ProjectOut]
+    total: int
+
 
 # --------- Helpers ---------
 async def ensure_indexes():
@@ -86,6 +107,8 @@ async def ensure_indexes():
         await db.users.create_index("email", unique=True)
         await db.progress.create_index([("user_id", 1), ("moduleId", 1)], unique=True)
         await db.quiz_results.create_index([("user_id", 1), ("moduleId", 1), ("submitted_at", -1)])
+        await db.projects.create_index([("created_at", -1)])
+        await db.likes.create_index([("user_id", 1), ("project_id", 1)], unique=True)
     except Exception as e:
         logger.warning(f"Index creation warning: {e}")
 
@@ -201,7 +224,6 @@ async def submit_quiz(moduleId: str, input: QuizSubmitInput, user=Depends(get_cu
     if not key:
         raise HTTPException(status_code=404, detail="Module not found")
     total = len(key)
-    # answers keys may be '1','2','3' map to indexes 0..n-1
     score = 0
     for idx, correct in enumerate(key, start=1):
         ans = input.answers.get(str(idx))
@@ -217,6 +239,84 @@ async def submit_quiz(moduleId: str, input: QuizSubmitInput, user=Depends(get_cu
         "submitted_at": datetime.utcnow(),
     })
     return QuizSubmitResponse(moduleId=moduleId, score=score, total=total)
+
+
+# ---- Projects & Likes ----
+async def serialize_project(doc: Dict[str, Any], user: Optional[Dict[str, Any]] = None) -> ProjectOut:
+    like_count = await db.likes.count_documents({"project_id": doc["_id"]})
+    liked = False
+    if user:
+        liked = await db.likes.find_one({"project_id": doc["_id"], "user_id": str(user["_id"])}) is not None
+    return ProjectOut(
+        id=str(doc["_id"]),
+        challengeId=doc.get("challengeId"),
+        title=doc.get("title"),
+        imageUrl=doc.get("imageUrl"),
+        caption=doc.get("caption"),
+        authorName=doc.get("authorName"),
+        likeCount=like_count,
+        liked=liked,
+    )
+
+@api_router.post("/projects", response_model=ProjectOut)
+async def create_project(input: ProjectCreate, user=Depends(get_current_user)):
+    author = user.get("name") or user.get("email")
+    doc = {
+        "user_id": str(user["_id"]),
+        "challengeId": input.challengeId,
+        "title": input.title,
+        "imageUrl": str(input.imageUrl),
+        "caption": input.caption,
+        "authorName": author,
+        "created_at": datetime.utcnow(),
+    }
+    res = await db.projects.insert_one(doc)
+    saved = await db.projects.find_one({"_id": res.inserted_id})
+    return await serialize_project(saved, user)  # type: ignore
+
+@api_router.get("/projects", response_model=ProjectsListResponse)
+async def list_projects(challengeId: Optional[str] = None, limit: int = Query(20, ge=1, le=50), offset: int = Query(0, ge=0), authorization: Optional[str] = Header(None)):
+    # get current user if token present, but don't enforce
+    user = None
+    if authorization and authorization.lower().startswith("bearer "):
+        try:
+            payload = jwt.decode(authorization.split(" ", 1)[1].strip(), JWT_SECRET, algorithms=[JWT_ALG])
+            uid = payload.get("sub")
+            if uid:
+                user = await db.users.find_one({"_id": ObjectId(uid)})
+        except Exception:
+            user = None
+
+    q: Dict[str, Any] = {}
+    if challengeId:
+        q["challengeId"] = challengeId
+    cursor = db.projects.find(q).sort("created_at", -1).skip(offset).limit(limit)
+    docs = await cursor.to_list(length=limit)
+    items: List[ProjectOut] = []
+    for d in docs:
+        items.append(await serialize_project(d, user))
+    total = await db.projects.count_documents(q)
+    return ProjectsListResponse(items=items, total=total)
+
+@api_router.post("/projects/{project_id}/like")
+async def like_project(project_id: str, user=Depends(get_current_user)):
+    try:
+        await db.likes.insert_one({
+            "user_id": str(user["_id"]),
+            "project_id": ObjectId(project_id),
+            "created_at": datetime.utcnow(),
+        })
+    except Exception:
+        # already liked
+        pass
+    like_count = await db.likes.count_documents({"project_id": ObjectId(project_id)})
+    return {"liked": True, "likeCount": like_count}
+
+@api_router.post("/projects/{project_id}/unlike")
+async def unlike_project(project_id: str, user=Depends(get_current_user)):
+    await db.likes.delete_one({"user_id": str(user["_id"]), "project_id": ObjectId(project_id)})
+    like_count = await db.likes.count_documents({"project_id": ObjectId(project_id)})
+    return {"liked": False, "likeCount": like_count}
 
 
 # Include the router in the main app
