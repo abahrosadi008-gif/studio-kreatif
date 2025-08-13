@@ -179,15 +179,18 @@
         comment: "✅ TESTED earlier: Learn & Quiz flows with server integration working."
   - task: "Tantangan & Galeri - Frontend"
     implemented: true
-    working: true
+    working: false
     file: "/app/frontend/src/pages/Challenges.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Challenges submit (server when logged-in, local fallback) and list per challenge implemented."
+      - working: false
+        agent: "testing"
+        comment: "❌ TESTED: Server mode works perfectly (submit + display), but local fallback has issues: 1) Local submissions don't appear in challenges list immediately 2) Local like functionality broken - button doesn't change state 3) Local like persistence fails after refresh. Server integration excellent."
   - task: "Tantangan & Galeri - Backend"
     implemented: true
     working: true
