@@ -176,6 +176,61 @@
         comment: "Progress disimpan localStorage; kuis jalan dan menampilkan penjelasan."
       - working: true
         agent: "testing"
+        comment: "✅ TESTED earlier: Learn & Quiz flows with server integration working."
+  - task: "Tantangan & Galeri - Frontend"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Challenges.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Challenges submit (server when logged-in, local fallback) and list per challenge implemented."
+  - task: "Tantangan & Galeri - Backend"
+    implemented: true
+    working: true
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Projects create/list/like/unlike endpoints implemented and tested with curl-like script."
+  - task: "Galeri - Frontend Integrasi"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Gallery.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Gallery feed (server when logged-in) + like/unlike integrated; mock fallback if logged out."
+
+## metadata:
+  created_by: "main_agent"
+  version: "1.1"
+  test_sequence: 4
+  run_ui: false
+
+## test_plan:
+  current_focus:
+    - "Challenges submit via server"
+    - "Gallery like/unlike via server"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+## agent_communication:
+  - agent: "main"
+    message: "Please run UI tests: register/login → Challenges submit (server) → open Gallery, like then unlike (server) → logout and try local fallback submit + like. Capture screenshots. Use @emergent.sh emails."
+
+      - working: true
+        agent: "testing"
         comment: "✅ TESTED: Learn module working perfectly. Server integration for progress tracking works, quiz submission with server scoring works, local fallback after logout works."
   - task: "AI Tutor mock chat"
     implemented: true
