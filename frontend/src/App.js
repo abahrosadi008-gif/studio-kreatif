@@ -4,6 +4,8 @@ import Home from "@/pages/Home";
 import Learn, { Quiz } from "@/pages/Learn";
 import Tutor from "@/pages/Tutor";
 import AuthPage from "@/pages/Auth";
+import Challenges from "@/pages/Challenges";
+import Gallery from "@/pages/Gallery";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -17,8 +19,10 @@ function TopBar() {
           <div className="h-7 w-7 rounded-md bg-teal-600" />
           <span className="font-semibold">Studio Kreatif SMP</span>
         </Link>
-        <nav className="flex items-center gap-3 text-sm">
+        <nav className="flex items-center gap-4 text-sm">
           <Link to="/learn" className="text-gray-700 hover:text-teal-700">Belajar</Link>
+          <Link to="/challenges" className="text-gray-700 hover:text-teal-700">Tantangan</Link>
+          <Link to="/gallery" className="text-gray-700 hover:text-teal-700">Galeri</Link>
           <Link to="/tutor" className="text-gray-700 hover:text-teal-700">AI Tutor</Link>
           {user ? (
             <div className="flex items-center gap-2">
@@ -54,6 +58,8 @@ export default function App() {
             <Route path="/learn" element={<Learn />} />
             <Route path="/learn/:moduleId" element={<Learn />} />
             <Route path="/learn/:moduleId/quiz" element={<Quiz />} />
+            <Route path="/challenges" element={<Challenges />} />
+            <Route path="/gallery" element={<Gallery />} />
             <Route path="/tutor" element={<Tutor />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />

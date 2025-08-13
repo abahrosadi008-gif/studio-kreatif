@@ -223,6 +223,8 @@ export function getQuizByModule(id) {
 const LS_KEYS = {
   PROGRESS: "smpfv_progress",
   CHAT: "smpfv_chat",
+  PROJECTS: "smpfv_projects",
+  LIKES: "smpfv_likes",
 };
 
 export function loadProgress() {
@@ -252,7 +254,6 @@ export function saveChat(chat) {
 }
 
 // ------- AI Tutor Mock -------
-// This simulates an AI response. Will be replaced with Emergent Integrations later.
 export function askTutorMock(message, history = []) {
   const lower = message.toLowerCase();
   let reply = "Aku Tutor Foto-Video! Coba ceritakan apa yang kamu mau pelajari.";
@@ -279,7 +280,6 @@ export function askTutorMock(message, history = []) {
     reply =
       "Halo! Aku siap bantu belajar fotografi dan videografi. Mau mulai dari dasar atau komposisi?";
   } else {
-    // Try a contextual nudge based on last user message in history
     const lastUser = [...history].reverse().find((m) => m.role === "user");
     if (lastUser?.content?.toLowerCase().includes("aperture")) {
       reply = "Ingat, f-number kecil = bukaan lebar = bokeh. Coba bandingkan f/2.8 vs f/8 ya!";
@@ -292,4 +292,106 @@ export function askTutorMock(message, history = []) {
   return new Promise((resolve) => {
     setTimeout(() => resolve({ role: "assistant", content: reply }), 700);
   });
+}
+
+// ------- Tantangan Mingguan (mock) -------
+export const challenges = [
+  {
+    id: "week-rule-of-thirds",
+    week: "Minggu 1",
+    title: "Rule of Thirds",
+    brief: "Ambil foto dengan subjek di titik grid 3x3 agar tampak seimbang.",
+    tips: [
+      "Aktifkan grid pada kamera HP kamu",
+      "Letakkan subjek pada persilangan garis",
+      "Jaga horizon tetap lurus",
+    ],
+    color: "teal",
+  },
+  {
+    id: "week-leading-lines",
+    week: "Minggu 2",
+    title: "Leading Lines",
+    brief: "Gunakan garis jalan/jembatan untuk mengarahkan mata ke subjek.",
+    tips: ["Cari pola garis", "Ambil posisi rendah", "Uji sudut kiri/kanan"],
+    color: "orange",
+  },
+  {
+    id: "week-framing",
+    week: "Minggu 3",
+    title: "Framing",
+    brief: "Bingkai subjek dengan pintu, jendela, atau dahan pohon.",
+    tips: ["Cari bingkai alami", "Jaga fokus pada subjek", "Perhatikan cahaya"],
+    color: "teal",
+  },
+];
+
+function genId() {
+  return `p_${Date.now()}_${Math.floor(Math.random()*10000)}`;
+}
+
+export function loadProjects() {
+  try {
+    const raw = localStorage.getItem(LS_KEYS.PROJECTS);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+export function saveProjects(list) {
+  localStorage.setItem(LS_KEYS.PROJECTS, JSON.stringify(list));
+}
+
+export function loadLikes() {
+  try {
+    const raw = localStorage.getItem(LS_KEYS.LIKES);
+    return raw ? new Set(JSON.parse(raw)) : new Set();
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function saveLikes(set) {
+  localStorage.setItem(LS_KEYS.LIKES, JSON.stringify([...set]));
+}
+
+export function toggleLike(projectId) {
+  const liked = loadLikes();
+  let isLiked = false;
+  if (liked.has(projectId)) {
+    liked.delete(projectId);
+    isLiked = false;
+  } else {
+    liked.add(projectId);
+    isLiked = true;
+  }
+  saveLikes(liked);
+
+  const projects = loadProjects();
+  const idx = projects.findIndex((p) => p.id === projectId);
+  if (idx >= 0) {
+    const p = projects[idx];
+    const nextCount = Math.max(0, (p.likeCount || 0) + (isLiked ? 1 : -1));
+    projects[idx] = { ...p, likeCount: nextCount };
+    saveProjects(projects);
+  }
+  return isLiked;
+}
+
+export function addProject({ challengeId, title, imageUrl, caption, author }) {
+  const list = loadProjects();
+  const doc = {
+    id: genId(),
+    challengeId,
+    title,
+    imageUrl,
+    caption,
+    author,
+    likeCount: 0,
+    createdAt: new Date().toISOString(),
+  };
+  list.unshift(doc);
+  saveProjects(list);
+  return doc;
 }
