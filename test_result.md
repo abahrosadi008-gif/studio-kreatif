@@ -228,8 +228,7 @@
 
 ## test_plan:
   current_focus:
-    - "Challenges submit via server"
-    - "Gallery like/unlike via server"
+    - "Fix local fallback issues in Challenges & Gallery"
   stuck_tasks: []
   test_all: false
   test_priority: "high_first"
