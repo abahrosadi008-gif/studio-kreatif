@@ -13,15 +13,15 @@ export default function Tutor() {
   const [loading, setLoading] = useState(false);
   const endRef = useRef(null);
 
-  useEffect(() =&gt; {
+  useEffect(() => {
     setMessages(loadChat());
   }, []);
 
-  useEffect(() =&gt; {
+  useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const send = async () =&gt; {
+  const send = async () => {
     const text = input.trim();
     if (!text) return;
     const userMsg = { role: "user", content: text, ts: Date.now() };
