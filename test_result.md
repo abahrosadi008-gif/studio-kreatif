@@ -101,3 +101,94 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+## user_problem_statement: Aplikasi pembelajaran fotografi dan videografi interaktif untuk anak SMP dengan modul, kuis, dan AI Tutor.
+
+## backend:
+  - task: "Auth register/login dengan JWT"
+    implemented: true
+    working: NA
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "Implementasi endpoint /api/auth/register, /api/auth/login, /api/me. JWT HS256, index email unik."
+  - task: "Progress endpoints"
+    implemented: true
+    working: NA
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "GET /api/progress/{moduleId}, POST /api/progress/{moduleId}/toggle dengan upsert."
+  - task: "Quiz submit endpoint"
+    implemented: true
+    working: NA
+    file: "/app/backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: NA
+        agent: "main"
+        comment: "POST /api/quiz/{moduleId}/submit skoring server-side pakai kunci di modules_data.py."
+
+## frontend:
+  - task: "Landing + routing + shadcn UI"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Home.jsx"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Home, Learn, Tutor; font Poppins; warna teal+oranye."
+  - task: "Modul & Kuis dengan mock"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Learn.jsx"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Progress disimpan localStorage; kuis jalan dan menampilkan penjelasan."
+  - task: "AI Tutor mock chat"
+    implemented: true
+    working: true
+    file: "/app/frontend/src/pages/Tutor.jsx"
+    stuck_count: 0
+    priority: "low"
+    needs_retesting: false
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Chat mock dengan progress bar; simpan riwayat di localStorage."
+
+## metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+## test_plan:
+  current_focus:
+    - "Backend Auth"
+    - "Progress API"
+    - "Quiz submit API"
+  stuck_tasks: []
+  test_all: false
+  test_priority: "high_first"
+
+## agent_communication:
+  - agent: "main"
+    message: "Mohon test backend endpoints auth, progress, dan quiz. Pastikan semua menggunakan prefix /api dan header Bearer token."
