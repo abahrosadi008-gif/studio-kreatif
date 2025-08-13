@@ -280,7 +280,7 @@ export function askTutorMock(message, history = []) {
       "Halo! Aku siap bantu belajar fotografi dan videografi. Mau mulai dari dasar atau komposisi?";
   } else {
     // Try a contextual nudge based on last user message in history
-    const lastUser = [...history].reverse().find((m) =&gt; m.role === "user");
+    const lastUser = [...history].reverse().find((m) => m.role === "user");
     if (lastUser?.content?.toLowerCase().includes("aperture")) {
       reply = "Ingat, f-number kecil = bukaan lebar = bokeh. Coba bandingkan f/2.8 vs f/8 ya!";
     } else {
