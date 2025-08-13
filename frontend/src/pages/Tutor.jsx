@@ -83,7 +83,7 @@ export default function Tutor() {
             <Input
               placeholder="Tulis pertanyaanmu..."
               value={input}
-              onChange={(e) =&gt; setInput(e.target.value)}
+              onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKey}
             />
             <Button className="bg-orange-500 hover:bg-orange-600" onClick={send}>Kirim</Button>
