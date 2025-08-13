@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { challenges, loadProjects, toggleLike } from "@/mock";
+import { challenges, loadProjects, toggleLike, loadLikes } from "@/mock";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -10,10 +10,15 @@ import { ProjectsAPI } from "@/lib/api";
 export default function Gallery() {
   const auth = useAuth();
   const useServer = !!auth?.user;
-  const [version, setVersion] = useState(0); // trigger rerender after like
+  const [version, setVersion] = useState(0); // trigger rerender after like or submit
   const [server, setServer] = useState({ items: [], total: 0 });
 
-  const localProjects = useMemo(() => loadProjects(), [version]);
+  const makeLocalList = () => {
+    const likeSet = loadLikes();
+    return loadProjects().map((p) => ({ ...p, liked: likeSet.has(p.id) }));
+  };
+
+  const localProjects = useMemo(() => makeLocalList(), [version]);
   const challengeMap = useMemo(() => Object.fromEntries(challenges.map((c) => [c.id, c])), []);
 
   const loadServer = async () => {
@@ -24,28 +29,32 @@ export default function Gallery() {
     } catch (e) {}
   };
 
-  useEffect(() => { loadServer(); /* eslint-disable-next-line */ }, [auth?.user]);
+  useEffect(() => {
+    loadServer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [auth?.user]);
 
   const projects = useServer ? server.items : localProjects;
 
   const doLike = async (id) => {
     if (useServer) {
       try {
-        const item = projects.find((x) => (x.id === id));
-        if (!item) return;
+        const idx = projects.findIndex((x) => (x.id === id));
+        if (idx < 0) return;
+        const item = projects[idx];
         if (item.liked) {
           const res = await ProjectsAPI.unlike(id);
-          item.liked = false; item.likeCount = res.likeCount;
+          projects[idx] = { ...item, liked: false, likeCount: res.likeCount };
         } else {
           const res = await ProjectsAPI.like(id);
-          item.liked = true; item.likeCount = res.likeCount;
+          projects[idx] = { ...item, liked: true, likeCount: res.likeCount };
         }
         setServer({ ...server, items: [...projects] });
       } catch (e) {}
       return;
     }
     toggleLike(id);
-    setVersion((v) => v + 1);
+    setVersion((v) => v + 1); // recompute from localStorage including liked state
   };
 
   return (
@@ -74,7 +83,12 @@ export default function Gallery() {
 
                   <div className="mt-3 flex items-center justify-between">
                     <div className="text-xs text-gray-500">Suka: {p.likeCount || 0}</div>
-                    <Button size="sm" variant={p.liked ? "default" : "outline"} className={p.liked ? "bg-orange-500 hover:bg-orange-600 text-white" : ""} onClick={() => doLike(p.id || p._id)}>
+                    <Button
+                      size="sm"
+                      variant={p.liked ? "default" : "outline"}
+                      className={p.liked ? "bg-orange-500 hover:bg-orange-600 text-white" : ""}
+                      onClick={() => doLike(p.id || p._id)}
+                    >
                       <Heart className="mr-1 h-4 w-4" /> {p.liked ? "Disukai" : "Suka"}
                     </Button>
                   </div>

@@ -16,10 +16,14 @@ export default function Challenges() {
   const [imageUrl, setImageUrl] = useState("");
   const [caption, setCaption] = useState("");
   const [serverItems, setServerItems] = useState([]);
+  const [localVersion, setLocalVersion] = useState(0); // rerender local list
   const auth = useAuth();
 
   const active = useMemo(() => challenges.find((c) => c.id === activeId), [activeId]);
-  const localSubmissions = useMemo(() => loadProjects().filter((p) => p.challengeId === activeId), [activeId]);
+  const localSubmissions = useMemo(
+    () => loadProjects().filter((p) => p.challengeId === activeId),
+    [activeId, localVersion]
+  );
 
   const useServer = !!auth?.user;
 
@@ -31,7 +35,10 @@ export default function Challenges() {
     } catch (e) {}
   };
 
-  useEffect(() => { loadServer(); /* eslint-disable-next-line */ }, [activeId, auth?.user]);
+  useEffect(() => {
+    loadServer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeId, auth?.user]);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -48,7 +55,9 @@ export default function Challenges() {
       try {
         await ProjectsAPI.create({ challengeId: activeId, title: title.trim(), imageUrl: imageUrl.trim(), caption: caption.trim() });
         toast({ title: "Berhasil dikirim", description: "Karyamu tampil di daftar." });
-        setTitle(""); setImageUrl(""); setCaption("");
+        setTitle("");
+        setImageUrl("");
+        setCaption("");
         loadServer();
         return;
       } catch (e) {
@@ -58,7 +67,10 @@ export default function Challenges() {
 
     // local fallback
     addProject({ challengeId: activeId, title: title.trim(), imageUrl: imageUrl.trim(), caption: caption.trim(), author: auth?.user?.email || "Anonim" });
-    setTitle(""); setImageUrl(""); setCaption("");
+    setTitle("");
+    setImageUrl("");
+    setCaption("");
+    setLocalVersion((v) => v + 1); // refresh list immediately
     toast({ title: "Berhasil (lokal)", description: "Karyamu tersimpan di perangkat ini." });
   };
 
@@ -73,7 +85,13 @@ export default function Challenges() {
       <div className="grid gap-6 md:grid-cols-3">
         <div className="space-y-3 md:col-span-1">
           {challenges.map((c) => (
-            <button key={c.id} onClick={() => setActiveId(c.id)} className={`w-full rounded-lg border p-3 text-left transition ${activeId === c.id ? "border-teal-600 bg-teal-50" : "hover:bg-gray-50"}`}>
+            <button
+              key={c.id}
+              onClick={() => setActiveId(c.id)}
+              className={`w-full rounded-lg border p-3 text-left transition ${
+                activeId === c.id ? "border-teal-600 bg-teal-50" : "hover:bg-gray-50"
+              }`}
+            >
               <div className="flex items-center justify-between">
                 <div>
                   <div className="text-xs text-gray-500">{c.week}</div>
@@ -89,12 +107,14 @@ export default function Challenges() {
         <div className="md:col-span-2 space-y-4">
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg flex items-center gap-2">{active?.title} <Badge className={active?.color === "teal" ? "bg-teal-600" : "bg-orange-500"}>{active?.week}</Badge></CardTitle>
+              <CardTitle className="text-lg flex items-center gap-2">
+                {active?.title} <Badge className={active?.color === "teal" ? "bg-teal-600" : "bg-orange-500"}>{active?.week}</Badge>
+              </CardTitle>
               <CardDescription>{active?.brief}</CardDescription>
             </CardHeader>
             <CardContent>
               <ul className="list-disc pl-5 text-sm text-gray-600">
-                {(active?.tips || []).map((t, i) => (<li key={i}>{t}</li>))}
+                {(active?.tips || []).map((t, i) => <li key={i}>{t}</li>)}
               </ul>
             </CardContent>
           </Card>
