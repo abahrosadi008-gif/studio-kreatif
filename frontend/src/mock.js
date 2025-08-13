@@ -289,7 +289,7 @@ export function askTutorMock(message, history = []) {
     }
   }
 
-  return new Promise((resolve) =&gt; {
-    setTimeout(() =&gt; resolve({ role: "assistant", content: reply }), 700);
+  return new Promise((resolve) => {
+    setTimeout(() => resolve({ role: "assistant", content: reply }), 700);
   });
 }
