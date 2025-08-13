@@ -72,7 +72,7 @@ export default function Tutor() {
             <div ref={endRef} />
           </div>
 
-          {loading &amp;&amp; (
+          {loading && (
             <div className="mb-4">
               <Progress value={70} />
               <div className="mt-1 text-xs text-gray-500">Tutor sedang menulis...</div>
