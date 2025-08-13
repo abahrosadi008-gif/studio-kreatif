@@ -207,15 +207,18 @@
         comment: "✅ TESTED: Backend API working perfectly. Project creation, listing, like/unlike all functional. Proper /api prefix usage confirmed. Server integration flawless."
   - task: "Galeri - Frontend Integrasi"
     implemented: true
-    working: true
+    working: false
     file: "/app/frontend/src/pages/Gallery.jsx"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Gallery feed (server when logged-in) + like/unlike integrated; mock fallback if logged out."
+      - working: false
+        agent: "testing"
+        comment: "❌ TESTED: Server mode excellent - projects display, like/unlike works with real-time count updates. Local fallback issues: like button doesn't change state, persistence broken after refresh. Server integration perfect, local storage logic needs fixes."
 
 ## metadata:
   created_by: "main_agent"
